@@ -1,0 +1,38 @@
+version: '3.8' # Versão recomendada do esquema YAML
+
+services:
+
+  # 1. O nosso Banco de Dados
+  db-postgres:
+    image: postgres:15-alpine # Usamos imagem oficial do Postgres
+    container_name: postgres-peixes
+    environment:
+      POSTGRES_USER: devuser
+      POSTGRES_PASSWORD: devpassword
+      POSTGRES_DB: fishdb
+    ports:
+      - "5432:5432" # Porta hospedeiro : Porta contentor
+    volumes:
+      # O Docker apaga dados se o contentor morrer.
+      # O Volume cria uma "pasta" segura para o banco salvar os dados fisicamente.
+      - pgdata:/var/lib/postgresql/data
+
+  # 2. O nosso Microsserviço de Visão
+  fish-service:
+    build: . # O Compose vai procurar o Dockerfile nesta pasta e construir a imagem!
+    container_name: api-fish
+    ports:
+      - "8080:8080"
+    environment:
+      # Sobrescrevemos as configurações do application.yml do Java!
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://db-postgres:5432/fishdb
+      - SPRING_DATASOURCE_USERNAME=devuser
+      - SPRING_DATASOURCE_PASSWORD=devpassword
+      # A nossa chamada REST para o serviço de lotes
+      - BATCH_SERVICE_URL=http://fish-service:8081/api/lotes
+    depends_on:
+      # A regra de ouro: O Java não sobe até que o banco de dados esteja pronto.
+      - db-postgres
+      -
+volumes:
+  pgdata: # Declaração do volume
