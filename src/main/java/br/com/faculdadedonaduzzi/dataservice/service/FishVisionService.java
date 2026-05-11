@@ -1,5 +1,6 @@
 package br.com.faculdadedonaduzzi.dataservice.service;
 
+import br.com.faculdadedonaduzzi.dataservice.dto.BatchResponse;
 import br.com.faculdadedonaduzzi.dataservice.dto.LoteInfoDTO;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -57,7 +58,7 @@ public class FishVisionService {
 
     public String analyzeFish(MultipartFile file, String loteId) {
         // 1. COMUNICAÇÃO SÍNCRONA: Pergunta ao outro serviço se o lote é válido
-        LoteInfoDTO loteInfo = batchServiceClient.buscarInformacoesDoLote(loteId);
+        BatchResponse loteInfo = batchServiceClient.buscarInformacoesDoLote(loteId);
 
         if (!"ATIVO".equals(loteInfo.status())) {
             throw new IllegalArgumentException("Bloqueado: Lote encerrado ou inválido!");

@@ -14,3 +14,12 @@ server:
 modelo:
   onnx:
     caminho: scripts/fish_lr_model.onnx
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  endpoints:
+    web:
+      exposure:
+        include: health, info, metrics

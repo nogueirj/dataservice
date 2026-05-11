@@ -84,7 +84,7 @@ public class ClassificacaoController {
         }
     }
 
-    @PostMapping("/classificar-python")
+    @PostMapping("/classificar-python-lote")
     public ResponseEntity<String> classificar(@RequestParam("imagem") MultipartFile file, @RequestParam String idLote) {
         BatchResponse lote = batchServiceClient.buscarInformacoesDoLote(idLote);
 
